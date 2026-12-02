@@ -1,0 +1,587 @@
+---
+title: "PHL HealthGrid"
+subtitle: "Building a public map of healthcare facilities in Philadelphia"
+author: "Coco Zhou"
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-title: Contents
+    toc-expand: false
+    toc-depth: 2
+    code-copy: true
+    embed-resources: true
+    theme: flatly
+    fontsize: 19px
+    mainfont: Lato, Arial, sans-serif
+    linestretch: 1.7
+    include-in-header:
+      text: |
+        <style>
+        :root {
+          --hg-ink: #01161e;
+          --hg-navy: #2c3e50;
+          --hg-sage: #b7c0bc;
+          --hg-wash: #e2e7e4;
+          --hg-line: #dce1df;
+          --hg-sidebar: 260px;
+        }
+        html { scroll-padding-top: 2rem; }
+        body {
+          color: var(--hg-ink);
+          background: #fff;
+          font-family: Lato, Arial, sans-serif;
+          font-size: 19px;
+          line-height: 1.7;
+        }
+        #quarto-content {
+          display: block !important;
+          max-width: none !important;
+          padding: 0 3rem 0 calc(var(--hg-sidebar) + 3rem);
+        }
+        #quarto-document-content {
+          width: 100%;
+          max-width: 960px;
+          min-width: 0;
+          margin: 0 auto !important;
+          padding: 3rem 0 5rem;
+        }
+        #quarto-sidebar-toc-left, #quarto-margin-sidebar {
+          position: fixed !important;
+          inset: 0 auto 0 0 !important;
+          display: block !important;
+          width: var(--hg-sidebar) !important;
+          height: 100vh;
+          max-height: 100vh !important;
+          margin: 0 !important;
+          padding: 1.7rem .85rem !important;
+          background: var(--hg-navy);
+          color: #fff;
+          overflow-y: auto;
+          z-index: 10;
+          scrollbar-color: #598392 var(--hg-navy);
+        }
+        #quarto-margin-sidebar:not(:has(#TOC)) { display: none !important; }
+        #TOC { max-height: none !important; overflow: visible !important; }
+        #TOC #toc-title {
+          margin: 0 .65rem .85rem;
+          color: #d6ddda;
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: .09em;
+          text-transform: uppercase;
+        }
+        #TOC ul { border: 0 !important; padding-left: 0; }
+        #TOC > ul { display: block !important; }
+        #TOC li { margin: .2rem 0; }
+        #TOC a {
+          display: block;
+          padding: .5rem .6rem !important;
+          border: 0 !important;
+          color: #fff !important;
+          font-size: 16px !important;
+          line-height: 1.45;
+          text-decoration: none;
+          overflow-wrap: anywhere;
+        }
+        #TOC a:hover { background: #3b5063; }
+        #TOC a.active {
+          background: var(--hg-wash);
+          color: var(--hg-navy) !important;
+          font-weight: 700;
+        }
+        #TOC ul ul { padding-left: .6rem; }
+        #TOC ul ul a { font-size: 15px !important; }
+        a { color: #68764b; text-underline-offset: .18em; }
+        a:hover { color: #4f5e35; }
+        a:focus-visible, button:focus-visible, summary:focus-visible {
+          outline: 3px solid #598392;
+          outline-offset: 3px;
+        }
+        #title-block-header {
+          margin: 0 0 3rem;
+          padding: 0;
+          background: transparent;
+          border: 0;
+        }
+        #title-block-header h1.title {
+          margin-top: 0;
+          color: var(--hg-navy);
+          font-size: clamp(2rem, 3.5vw, 3.1rem);
+          font-weight: 700;
+          line-height: 1.1;
+          letter-spacing: -.035em;
+        }
+        #title-block-header .subtitle { margin-top: .8rem; font-size: 23px; line-height: 1.45; }
+        .quarto-title-meta { margin-top: 1.5rem; }
+        .quarto-title-meta-heading { color: #47616a; }
+        .quarto-title-meta-contents { font-size: 18px; }
+        h2 {
+          margin-top: 3.5rem;
+          padding-bottom: .6rem;
+          border-bottom: 2px solid var(--hg-line);
+          color: var(--hg-navy);
+          font-size: 30px;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+        h3 { margin-top: 2rem; color: var(--hg-navy); font-size: 24px; line-height: 1.35; }
+        p, li { overflow-wrap: break-word; }
+        pre { max-width: 100%; overflow-x: auto; }
+        div.sourceCode {
+          margin: 1.5rem 0;
+          border: 1px solid var(--hg-line);
+          border-left: 4px solid var(--hg-sage);
+          background: #f3f7f8;
+        }
+        pre.sourceCode { padding: 1.1rem; }
+        pre code { font-size: 15px; line-height: 1.65; }
+        p code, li code, td code { color: var(--hg-navy); font-size: .88em; }
+        .table { margin: 1.5rem 0 2rem; font-size: 17px; }
+        .table thead { background: var(--hg-navy); color: #fff; }
+        .table thead th { background: var(--hg-navy); color: #fff; }
+        .table td, .table th { padding: .8rem .85rem; border-color: var(--hg-line); }
+        .table tbody tr:nth-child(even) { background: #f3f5f4; }
+        @media (max-width: 1100px) and (min-width: 901px) {
+          :root { --hg-sidebar: 240px; }
+          #quarto-content { padding-right: 1.5rem; padding-left: calc(var(--hg-sidebar) + 1.5rem); }
+          #TOC a { font-size: 16px !important; }
+        }
+        @media (max-width: 900px) {
+          body { font-size: 18px; }
+          #quarto-content { padding: 0 1.2rem !important; }
+          #quarto-sidebar-toc-left, #quarto-margin-sidebar {
+            position: relative !important;
+            inset: auto !important;
+            width: calc(100% + 2.4rem) !important;
+            height: auto;
+            max-height: 340px !important;
+            margin: 0 -1.2rem !important;
+            padding: 1.25rem !important;
+          }
+          #TOC a { font-size: 16px !important; padding: .5rem .7rem !important; }
+          #quarto-document-content { padding-top: 1.5rem; }
+          #title-block-header { padding: 0; margin-bottom: 2rem; }
+          #title-block-header .subtitle { font-size: 21px; }
+          h2 { font-size: 27px; }
+          h3 { font-size: 22px; }
+          .table { display: block; max-width: 100%; overflow-x: auto; font-size: 16px; }
+        }
+        @media print {
+          #quarto-sidebar-toc-left, #quarto-margin-sidebar { display: none !important; }
+          #quarto-content { padding: 0 !important; }
+          #quarto-document-content { max-width: none; padding: 0; }
+        }
+        /* Collapsible contents: the original sidebar remains available without JavaScript. */
+        .hg-toc-toggle[hidden] { display: none !important; }
+        .hg-toc-toggle {
+          position: fixed;
+          top: 1rem;
+          left: 1rem;
+          z-index: 30;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 44px;
+          height: 44px;
+          min-height: 44px;
+          padding: 0;
+          border: 1px solid #74838c;
+          border-radius: 4px;
+          background: var(--hg-navy);
+          color: #fff;
+          font: 700 16px/1.3 Lato, Arial, sans-serif;
+          cursor: pointer;
+        }
+        .hg-toc-toggle:hover { background: #3b5063; }
+        .hg-toc-toggle:focus-visible { outline: 3px solid #b7c0bc; outline-offset: 3px; }
+        .hg-toc-toggle-icon { font-size: 20px; line-height: 1; }
+        body.hg-toc-ready #quarto-sidebar-toc-left {
+          padding-top: 5rem !important;
+        }
+        body.hg-toc-ready #quarto-sidebar-toc-left[hidden] { display: none !important; }
+        body.hg-toc-ready #quarto-document-content { padding-top: 5.5rem; }
+        body.hg-toc-closed #quarto-content { padding-left: 3rem !important; }
+        body.hg-toc-closed #quarto-document-content { max-width: 1120px; }
+        @media (max-width: 900px) {
+          body.hg-toc-ready #quarto-sidebar-toc-left {
+            position: fixed !important;
+            inset: 0 auto 0 0 !important;
+            width: min(280px, calc(100vw - 2rem)) !important;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 100dvh !important;
+            margin: 0 !important;
+            padding: 5rem 1rem 1.5rem !important;
+          }
+          body.hg-toc-closed #quarto-content { padding-left: 1.2rem !important; }
+        }
+        @media print {
+          .hg-toc-toggle { display: none !important; }
+          body.hg-toc-ready #quarto-content { padding: 0 !important; }
+          body.hg-toc-ready #quarto-document-content { padding-top: 0; }
+        }
+        </style>
+    include-before-body:
+      text: |
+        <button id="hg-toc-toggle" class="hg-toc-toggle" type="button" aria-controls="quarto-sidebar-toc-left" aria-expanded="false" aria-label="Open contents" hidden>
+          <svg class="hg-toc-toggle-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 5h18M3 12h18M3 19h18" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+    include-after-body:
+      text: |
+        <script>
+        (() => {
+          function setupContents() {
+            const button = document.getElementById("hg-toc-toggle");
+            const panel = document.getElementById("quarto-sidebar-toc-left");
+            if (!button || !panel) return;
+            const key = "phl-healthgrid-report-contents";
+            const narrow = window.matchMedia("(max-width: 900px)");
+            let open = false;
+            try { open = sessionStorage.getItem(key) === "open"; } catch (_) {}
+
+            function setOpen(next, returnFocus = false) {
+              open = next;
+              panel.hidden = !open;
+              button.setAttribute("aria-expanded", String(open));
+              button.setAttribute("aria-label", open ? "Close contents" : "Open contents");
+              document.body.classList.toggle("hg-toc-closed", !open);
+              try { sessionStorage.setItem(key, open ? "open" : "closed"); } catch (_) {}
+              if (returnFocus) button.focus();
+              window.dispatchEvent(new Event("resize"));
+            }
+
+            button.hidden = false;
+            document.body.classList.add("hg-toc-ready");
+            setOpen(open);
+            button.addEventListener("click", () => setOpen(!open));
+            document.addEventListener("keydown", event => {
+              if (event.key === "Escape" && open) setOpen(false, true);
+            });
+            panel.addEventListener("click", event => {
+              if (narrow.matches && event.target.closest("a[href^='#']")) setOpen(false, true);
+            });
+            document.addEventListener("click", event => {
+              if (open && narrow.matches && !panel.contains(event.target) && !button.contains(event.target)) {
+                setOpen(false);
+              }
+            });
+          }
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", setupContents, { once: true });
+          } else {
+            setupContents();
+          }
+        })();
+        </script>
+---
+
+## 1. What I built
+
+Healthcare facility information in Philadelphia is spread across public datasets and provider websites. I built [PHL HealthGrid](https://cocoz1yn.github.io/phl-healthgrid/) to bring those records into one place. The main page lets people look up locations by name or address and narrow the map by facility type, service, or ownership. A separate page lets users explore census tract demographics and compare a selected tract with the median tract.
+
+This report follows the data from the original sources to the website. The code blocks show the main steps from the project files, with some excerpts shortened to focus on one operation at a time. File paths are relative to the project folder.
+
+## 2. Collect the facility and neighborhood data
+
+I used several sources because each one covered a different part of the directory. For example, the federal HRSA file helped identify health centers, while the CMS hospital file supplied ownership information for matched hospitals.
+
+| Source | How I used it |
+|---|---|
+| OpenStreetMap | Facility locations and geometry for the basemap |
+| OpenDataPhilly | City health center locations and attributes |
+| HRSA | Locations and attributes for health center program sites |
+| CMS Hospital General Information | Hospital ownership and other details for matched records |
+| Pennsylvania Department of Health via PASDA | State facility layers, including hospitals and birth centers |
+| U.S. Census Bureau | TIGER/Line tract boundaries and 2020–2024 ACS estimates via Census Reporter |
+| Official provider websites | Location-specific checks for services, addresses, and operating status |
+| Philadelphia Department of Records | Parcel boundaries requested through ArcGIS REST as users zoom in |
+
+The source versions and retrieval details are in `DATA_SOURCES.md`. The project notebook `notebooks/01_data_collection.ipynb` calls the download functions in `src/download.py` and the provider scraper in `src/scrape_providers.py`.
+
+### Web scraping
+
+Selenium loaded Craigslist pages and BeautifulSoup selected apartment listings from the rendered HTML. The new provider scraper have the steps of open a page, parse its HTML, select the relevant elements, clean the extracted strings, and combine the results in a pandas DataFrame.
+
+The input is the list of 11 official provider URLs in `references/provider_site_verification.csv`. Selenium opens each URL and waits for the page to render. BeautifulSoup then selects the page heading, address elements, phone links, and paragraphs or list items that mention healthcare services. The scraper also checks for street addresses and phone numbers written as plain text. The existing names and addresses stay in separate comparison fields.
+
+This excerpt from `src/scrape_providers.py` shows the HTML parsing and CSS selectors. Here, `html` is the rendered page source returned by `load_page(driver, url)`, which calls Selenium's `driver.get(url)`.
+
+```python
+from bs4 import BeautifulSoup
+from src.scrape_providers import format_text
+
+soup = BeautifulSoup(html, "html.parser")
+heading = soup.select_one("h1")
+name = format_text(heading.get_text(" ", strip=True) if heading else "")
+
+content = (soup.select_one("main") or soup.select_one("[role='main']")
+           or soup.select_one("article") or soup.select_one("#content"))
+if content is None:
+    raise ValueError("No main content container; inspect the page selectors")
+
+for element in content.select("nav, header, footer, script, style, noscript, form"):
+    element.decompose()
+
+addresses = [
+    format_text(tag.get_text(" ", strip=True))
+    for tag in content.select("address, [itemprop='address']")
+]
+phone_links = content.select("a[href^='tel:']")
+```
+
+In HealthGrid, `format_text` removes extra whitespace and `format_phone` standardizes phone numbers. The page loop collects one record for each target, combines the records with `pd.concat`, and removes duplicate source-ID/URL pairs. Missing fields remain blank and are flagged for review. Failed pages remain in the output with their error type.
+
+The complete workflow is in `notebooks/10_provider_web_scraping.ipynb` and is also connected to `notebooks/01_data_collection.ipynb`. It can be run from the project folder with:
+
+```python
+from src.scrape_providers import load_targets, scrape_providers
+
+targets = load_targets(limit=3)  # Omit the limit to collect all 11 targets.
+results, run_folder = scrape_providers(targets)
+print(results[["expected_name", "scraped_name", "status", "error_type"]])
+print("Evidence folder:", run_folder)
+```
+
+Each run saves a CSV, rendered HTML snapshots, collection times, source and final URLs, HTML hashes, and a run summary under `data/raw/provider_scraping/<run_id>/`. Service excerpts keep their original wording, including phrases such as "no abortion services." The extracted details need location checks before they can update the directory.
+
+The implementation passed local extraction tests, but live collection has not yet been verified in this environment. This new workflow has not supplied records to the published directory or the earlier model inputs.
+
+### API collection for spatial layers
+
+For the existing directory, I checked selected provider pages for details such as whether a specific address offered urgent care. The website also retrieves parcel boundaries through the ArcGIS API. This is a separate collection step from scraping provider HTML. The query below comes from `Philadelphia_Map_First_Design/parcels.js`; its full function uses the map bounds to request and draw parcel polygons.
+
+```javascript
+const endpoint = "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/DOR_Parcel/FeatureServer/0/query";
+const params = new URLSearchParams({
+  f: "json",
+  where: "status=1",
+  geometry: [x0, y0, x1, y1].join(","),
+  geometryType: "esriGeometryEnvelope",
+  spatialRel: "esriSpatialRelIntersects",
+  inSR: "26918",
+  outSR: "26918",
+  outFields: "objectid",
+  orderByFields: "objectid",
+  resultRecordCount: "2000",
+  returnGeometry: "true",
+});
+
+const response = await fetch(`${endpoint}?${params}`, { signal });
+if (!response.ok) throw new Error("Parcel service unavailable");
+const page = await response.json();
+if (!Array.isArray(page.features)) throw new Error("Unexpected parcel response");
+```
+
+The full query advances `resultOffset` when the API indicates there are more results. The project also contains a Python command that can request the City's health center GeoJSON. The directory's documented build used an existing City shapefile snapshot. I include the command here so the retrieval code is easy to find.
+
+```bash
+python -m src.download city
+```
+
+`src/download.py` checks that the response is a GeoJSON feature collection before saving it. This shorter Python example uses the same endpoint and is useful for inspecting the returned features.
+
+```python
+from src.download import get_json
+from src.source_catalog import CITY_API
+
+health_centers = get_json(CITY_API)
+if health_centers.get("type") != "FeatureCollection":
+    raise ValueError("Expected a GeoJSON feature collection")
+
+print(f"City health center records: {len(health_centers['features'])}")
+```
+
+## 3. Clean and combine the records
+
+I brought files with different column names and formats into a common table, then checked whether records from different sources referred to the same location. In `src/integrate.py`, a spatial join identifies potential matches within 100 meters. The matching rules also check other evidence, such as a normalized name, address, or phone number. Proximity identifies pairs to compare.
+
+```python
+# Excerpt from the candidate-pair step in src/integrate.py.
+# The input points are in a projected coordinate system with meter units.
+joined = spatial.sjoin(spatial, predicate="dwithin", distance=100, how="inner")
+```
+
+A facility's **type** is the kind of place it is, such as a hospital or clinic. Its **services** are what people can get at that address. One location can appear under several service filters. I also kept ownership as a separate field and used the site's evidence to assign it when available. In the final directory export, reviewed duplicates and closed locations are excluded, and a manually verified entry can add or correct an address or service. Those decisions are recorded in `references/web_facility_review.csv` and applied by `src/web_facilities.py`.
+
+## 4. Store the spatial data and assign facilities to tracts
+
+I used GeoPackages to store the processed facility points, Census polygons, and tract demographics. The project joins the ACS tables to the tract polygons using the tract GEOID. Then it projects facility coordinates and tract polygons to the same coordinate system and uses a point-in-polygon join to attach tract information to each facility. This applies the `sjoin(..., predicate="within")` techniques.
+
+```python
+import geopandas as gpd
+import pandas as pd
+
+from src.common import METRIC_CRS, PROCESSED
+from src.phase2_coverage import REVIEW_OUTPUT
+from src.web_facilities import directory_records
+
+integrated = gpd.read_file(PROCESSED / "healthcare_facilities.gpkg", layer="facilities")
+tract_demographics = gpd.read_file(
+    PROCESSED / "census_tract_socioeconomic.gpkg", layer="tract_socioeconomic"
+)
+
+inventory = pd.DataFrame(directory_records())
+sites = gpd.GeoDataFrame(
+    inventory,
+    geometry=gpd.points_from_xy(inventory.lon, inventory.lat),
+    crs="EPSG:4326",
+).to_crs(METRIC_CRS)
+
+# The website exporter uses the tract analysis layer for this join.
+indicators = ["population", "uninsured_pct", "no_vehicle_pct", "age_65_plus_pct"]
+tracts = gpd.read_file(REVIEW_OUTPUT / "tract_analysis_layers.geojson").to_crs(METRIC_CRS)
+sites = sites.sjoin(
+    tracts[["geoid", *indicators, "geometry"]],
+    how="left",
+    predicate="within",
+)
+
+assert sites["geoid"].notna().all(), "Check unmatched facility coordinates"
+assert len(sites) == len(inventory) and sites["id"].is_unique
+```
+
+The website loads generated JavaScript data files. The GeoPackages are used during processing. The facility export converts the joined records and coordinates into the format the map reads.
+
+```bash
+python -m src.export_map_preview --facilities-only
+python -m src.export_web_analysis
+```
+
+## 5. Build and host the interactive website
+
+### Facility map and filters
+
+The directory export contains **264 locations**. The numbers below are counts by facility type in `Philadelphia_Map_First_Design/project-data.js`. They count mapped locations, so a hospital with distinct buildings can have more than one entry.
+
+| Facility type | Locations |
+|---|---:|
+| Clinic | 128 |
+| Hospital | 32 |
+| Pharmacy | 75 |
+| Urgent care center | 29 |
+| **Total** | **264** |
+
+When a user changes a filter, one list of visible locations drives both the map markers and the results list. Clicking either a marker or a list item selects the same facility and updates its details. This excerpt from `Philadelphia_Map_First_Design/explorer.js` shows how search and the three filter groups work together.
+
+```javascript
+const services = checkedOptions("services");
+const owners = checkedOptions("owners");
+const types = checkedOptions("types");
+const terms = searchableText(search.value).split(/\s+/).filter(Boolean);
+
+visible = facilities.filter(facility => {
+  const searchable = searchableText(
+    [facility.name, ...facility.aliases, facility.operator,
+      facility.address, facility.zip_code].join(" ")
+  );
+  return types.has(facility.category)
+    && servicesFor(facility).some(service => services.has(service))
+    && owners.has(facility.ownership)
+    && terms.every(term => searchable.includes(term));
+}).sort((a, b) => a.name.localeCompare(b.name));
+```
+
+### Census tract map and comparison chart
+
+The tract page uses a layer selector to change the map's indicator. Clicking a tract or selecting its GEOID updates the comparison bars. The selected tract stays in place when the user switches layers. The benchmark for each indicator is the median across populated tracts with a reported value. Here I used the idea of letting the reader select what to explore, and linked the tract map to its comparison chart.
+
+```javascript
+// Excerpt adapted from Philadelphia_Map_First_Design/tract-demographics.js.
+const medians = Object.fromEntries(Object.keys(measures).map(key => {
+  const values = tracts
+    .filter(tract => tract.population > 0 && Number.isFinite(tract[key]))
+    .map(tract => tract[key])
+    .sort((a, b) => a - b);
+  const mid = Math.floor(values.length / 2);
+  const median = values.length === 0 ? null : values.length % 2
+    ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+  return [key, median];
+}));
+
+tractPicker.addEventListener("change", () => selectedValues(byId.get(tractPicker.value)));
+```
+
+I published the HTML, CSS, JavaScript, and exported map data on [GitHub Pages](https://cocoz1yn.github.io/phl-healthgrid/). Search, filters, and tract comparisons run in the browser. The parcel overlay makes a separate network request when a user zooms far enough in.
+
+## 6. Test a scikit-learn model
+
+I also tested whether tract characteristics could predict the number of mapped healthcare facilities per 10,000 residents. The predictors were median household income, poverty, population density, uninsured share, share aged 65 and over, share of households without a vehicle, and share with a bachelor's degree or higher. The outcome measures the supply of mapped locations within a tract relative to its population.
+
+For this project, I grouped tracts by 2 km spatial blocks and used five-fold `GroupKFold` so that tracts from the same block stayed in the same fold. I compared the forest with a training-mean baseline and ordinary least squares. The following excerpt reproduces the prediction step for the facility-rate outcome from `src/accessibility_models.py`, with the SHAP calculations omitted for readability.
+
+```python
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
+from sklearn.model_selection import GroupKFold
+
+from src.accessibility import xy
+from src.accessibility_models import FEATURES, build_tract_data
+
+tracts, _ = build_tract_data()
+outcome = "facilities_per_10000"
+features = list(FEATURES)
+frame = tracts.loc[tracts.population.gt(0)].dropna(subset=[*features, outcome])
+
+points = frame.geometry.representative_point()
+blocks = np.floor(xy(points) / 2000).astype(int)
+groups = np.array([f"{x}-{y}" for x, y in blocks])
+scales = np.array([FEATURES[name][1] for name in features])
+X = frame[features].to_numpy() / scales
+y = frame[outcome].to_numpy()
+predictions = pd.DataFrame(index=range(len(frame)), dtype=float,
+                           columns=["baseline", "ols", "random_forest"])
+
+for train, test in GroupKFold(n_splits=5).split(X, y, groups=groups):
+    forest = RandomForestRegressor(
+        n_estimators=120, min_samples_leaf=8, random_state=42, n_jobs=2
+    ).fit(X[train], y[train])
+    linear = LinearRegression().fit(X[train], y[train])
+    predictions.loc[test, "baseline"] = y[train].mean()
+    predictions.loc[test, "ols"] = linear.predict(X[test])
+    predictions.loc[test, "random_forest"] = forest.predict(X[test])
+
+scores = pd.DataFrame([
+    {
+        "model": name,
+        "mae": mean_absolute_error(y, predictions[name]),
+        "rmse": root_mean_squared_error(y, predictions[name]),
+        "r2": r2_score(y, predictions[name]),
+    }
+    for name in predictions.columns
+])
+print(scores.round(3))
+```
+
+The saved pilot scores (`outputs/accessibility/model_scores.csv`) cover 375 tracts in 91 spatial blocks. MAE and RMSE are in facilities per 10,000 residents. Each score uses predictions for tracts held out during fitting.
+
+| Model | Held-out MAE | Held-out RMSE | Held-out R² |
+|---|---:|---:|---:|
+| Training-mean baseline | 2.390 | 3.597 | −0.001 |
+| OLS | 2.290 | 3.412 | 0.099 |
+| Random forest | 2.289 | 3.504 | 0.050 |
+
+The random forest and OLS had similar average absolute errors. OLS had the lower RMSE and higher held-out R², though both explained little of the variation in the held-out tracts. I treated the modeling as exploratory. The facility directory was reviewed separately and uses a different inventory snapshot from the pilot.Both models had weak predictive performance. OLS explained about 9.9% of the variation in facility rates across tracts it had not trained on, while the random forest explained about 5.0%. These results suggest that the selected neighborhood characteristics alone do not predict facility rates well.
+
+## Reproduce the report and find the project code
+
+```bash
+quarto render phl_healthgrid_report.qmd
+```
+
+The report renders to HTML with the code visible. Rendering it does not re-download data or refit models. To rerun the analysis or regenerate web assets, use the project's `geospatial` environment and run the relevant Python commands from the project folder with its inputs in place.
+
+| Project files | What they contain |
+|---|---|
+| `notebooks/01_data_collection.ipynb`, `src/download.py`, `DATA_SOURCES.md` | Collection code and source records |
+| `notebooks/10_provider_web_scraping.ipynb`, `src/scrape_providers.py` | Collection evidence and review candidates |
+| `src/facilities.py`, `src/integrate.py`, `src/web_facilities.py` | Standardization, matching, and reviewed directory |
+| `src/phase1.py`, `src/export_map_preview.py`, `src/export_web_analysis.py` | Spatial files, tract joins, and web exports |
+| `Philadelphia_Map_First_Design/index.html`, `explorer.js`, `parcels.js` | Facility explorer and live parcel API code |
+| `Philadelphia_Map_First_Design/tract-demographics.html`, `tract-demographics.js` | Tract map, controls, and comparison chart |
+| `src/accessibility_models.py`, `notebooks/06_accessibility_analysis.ipynb`, `outputs/accessibility/model_scores.csv` | Exploratory model code and saved results |

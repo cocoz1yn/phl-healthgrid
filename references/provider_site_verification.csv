@@ -1,0 +1,12 @@
+source_id,expected_name,expected_osm_address,verified_category,verified_status,verified_date,official_url
+node/11054911370,Vybe Urgent Care,6060 Ridge Avenue,urgent_care,active,2026-11-15,https://www.vybe.care/locations/roxborough/
+node/13608392160,Jefferson Rittenhouse Urgent Care,2021 Chestnut Street,urgent_care,active,2026-11-15,https://www.jeffersonhealth.org/locations/rittenhouse-urgent-care
+node/6875970099,Concentra Urgent Care,7000 Holstein Avenue,urgent_care,active,2026-11-15,https://www.concentra.com/urgent-care-centers/pennsylvania/philadelphia/airport-philadelphia-urgent-care/
+node/8081051365,vybe urgent care,1500 Spring Garden Street,urgent_care,active,2026-11-15,https://www.vybe.care/locations/spring-garden/
+node/9165663884,myDoc Urgent Care,1501 North Broad Street,,closed,2026-11-15,https://www.mydocuc.com/
+node/11072156860,Greenridge Counseling Center,,mental_health,active,2026-11-15,https://intercommunityaction.org/behavioral-health-services/greenridge-counseling-center/
+node/13786954554,Cooper Urgent Care,175 Route 130 South,urgent_care,active,2026-11-15,https://request.cooperhealth.org/clockwise/index2.php
+node/8501319139,VYBE Urgent Care,1305 West Chester Pike,urgent_care,active,2026-11-15,https://www.vybe.care/locations/havertown/
+node/9523060714,Patient First Primary & Urgent Care,417 Baltimore Pike,urgent_care,active,2026-11-15,https://www.patientfirst.com/locations/eastern-pennsylvania/springfield
+way/1394397361,AFC Urgent Care,115 West Eagle Road,urgent_care,active,2026-11-15,https://www.afcurgentcare.com/havertown/about-us/
+way/264162356,"Planned Parenthood of Southern New Jersey, INC",317 Broadway,reproductive_health,active,2026-11-15,https://www.plannedparenthood.org/health-center/new-jersey/camden/08103/centro-de-salud-de-camden-3312-90900
