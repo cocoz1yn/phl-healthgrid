@@ -6,7 +6,9 @@ The Tract Demographics page shows how population, age, health insurance coverage
 
 [Explore PHL HealthGrid](https://cocoz1yn.github.io/phl-healthgrid/)
 
-[Read the project notebook](https://cocoz1yn.github.io/phl-healthgrid/phl_healthgrid_report.html)
+[Read the project report](https://cocoz1yn.github.io/phl-healthgrid/phl_healthgrid_report.html)
+
+[View the Python notebook](https://github.com/cocoz1yn/phl-healthgrid/blob/main/PHL_HealthGrid_Python_Workflow.ipynb)
 
 ## Python analysis
 
