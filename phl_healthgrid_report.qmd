@@ -566,7 +566,15 @@ The saved pilot scores (`outputs/accessibility/model_scores.csv`) cover 375 trac
 | OLS | 2.290 | 3.412 | 0.099 |
 | Random forest | 2.289 | 3.504 | 0.050 |
 
-The random forest and OLS had similar average absolute errors. OLS had the lower RMSE and higher held-out R², though both explained little of the variation in the held-out tracts. I treated the modeling as exploratory. The facility directory was reviewed separately and uses a different inventory snapshot from the pilot.Both models had weak predictive performance. OLS explained about 9.9% of the variation in facility rates across tracts it had not trained on, while the random forest explained about 5.0%. These results suggest that the selected neighborhood characteristics alone do not predict facility rates well.
+The random forest and OLS had similar average absolute errors. OLS had the lower RMSE and higher held-out R², though both explained little of the variation in the held-out tracts. I treated the modeling as exploratory. The facility directory was reviewed separately and uses a different inventory snapshot from the pilot. Both models had weak predictive performance. OLS explained about 9.9% of the variation in facility rates across tracts it had not trained on, while the random forest explained about 5.0%. These results suggest that the selected neighborhood characteristics alone do not predict facility rates well.
+
+### Observed and predicted facility rates
+
+![Observed facility rates compared with held-out predictions from OLS and random forest. The dashed line marks a perfect prediction.](report-figures/08_observed_and_predicted.png){#fig-observed-predicted width=100% fig-alt="Two scatterplots comparing observed facility rates with held-out predictions from OLS and random forest."}
+
+### Neighborhood characteristics and facility rates
+
+![Each panel compares one neighborhood characteristic with healthcare facilities per 10,000 residents. These are unadjusted relationships; the OLS model accounts for the predictors together.](report-figures/05_predictor_scatterplots.png){#fig-predictor-scatterplots width=100% fig-alt="Seven scatterplots showing facility rates against income, poverty, population density, uninsured residents, older residents, households without vehicles, and education."}
 
 ## Reproduce the report and find the project code
 
