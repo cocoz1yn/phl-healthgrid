@@ -1,0 +1,24 @@
+name: philly-health-access
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - geopandas=1.1
+  - pandas>=2.2,<4
+  - pyogrio>=0.10,<0.13
+  - gdal>=3.10,<4
+  - osmium-tool>=1.19,<2
+  - matplotlib>=3.9,<4
+  - jupyterlab>=4,<5
+  - nbclient>=0.10,<1
+  - ipykernel>=6,<8
+  - scipy
+  - scikit-learn>=1.4
+  - altair>=5.4,<7
+  - folium
+  - mapclassify
+  - beautifulsoup4>=4.12,<5
+  - selenium>=4.20,<5
+  - pip
+  - pip:
+      - osmium>=4,<5
