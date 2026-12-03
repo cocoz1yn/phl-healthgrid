@@ -2419,7 +2419,7 @@ body.hg-toc-ready #quarto-document-content { padding-top: 0; }
   <li><a href="#store-the-spatial-data-and-assign-facilities-to-tracts" id="toc-store-the-spatial-data-and-assign-facilities-to-tracts" class="nav-link" data-scroll-target="#store-the-spatial-data-and-assign-facilities-to-tracts">4. Store the spatial data and assign facilities to tracts</a></li>
   <li><a href="#build-and-host-the-interactive-website" id="toc-build-and-host-the-interactive-website" class="nav-link" data-scroll-target="#build-and-host-the-interactive-website">5. Build and host the interactive website</a></li>
   <li><a href="#test-a-scikit-learn-model" id="toc-test-a-scikit-learn-model" class="nav-link" data-scroll-target="#test-a-scikit-learn-model">6. Test a scikit-learn model</a></li>
-  <li><a href="#reproduce-the-report-and-find-the-project-code" id="toc-reproduce-the-report-and-find-the-project-code" class="nav-link" data-scroll-target="#reproduce-the-report-and-find-the-project-code">Reproduce the report and find the project code</a></li>
+
   </ul>
 </nav>
 </div>
@@ -2806,53 +2806,7 @@ Figure 2: Each panel compares one neighborhood characteristic with healthcare f
 </div>
 </section>
 </section>
-<section id="reproduce-the-report-and-find-the-project-code" class="level2">
-<h2 class="anchored" data-anchor-id="reproduce-the-report-and-find-the-project-code">Reproduce the report and find the project code</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render phl_healthgrid_report.qmd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The report renders to HTML with the code visible. Rendering it does not re-download data or refit models. To rerun the analysis or regenerate web assets, use the project’s <code>geospatial</code> environment and run the relevant Python commands from the project folder with its inputs in place.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Project files</th>
-<th>What they contain</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>notebooks/01_data_collection.ipynb</code>, <code>src/download.py</code>, <code>DATA_SOURCES.md</code></td>
-<td>Collection code and source records</td>
-</tr>
-<tr class="even">
-<td><code>notebooks/10_provider_web_scraping.ipynb</code>, <code>src/scrape_providers.py</code></td>
-<td>Collection evidence and review candidates</td>
-</tr>
-<tr class="odd">
-<td><code>src/facilities.py</code>, <code>src/integrate.py</code>, <code>src/web_facilities.py</code></td>
-<td>Standardization, matching, and reviewed directory</td>
-</tr>
-<tr class="even">
-<td><code>src/phase1.py</code>, <code>src/export_map_preview.py</code>, <code>src/export_web_analysis.py</code></td>
-<td>Spatial files, tract joins, and web exports</td>
-</tr>
-<tr class="odd">
-<td><code>Philadelphia_Map_First_Design/index.html</code>, <code>explorer.js</code>, <code>parcels.js</code></td>
-<td>Facility explorer and live parcel API code</td>
-</tr>
-<tr class="even">
-<td><code>Philadelphia_Map_First_Design/tract-demographics.html</code>, <code>tract-demographics.js</code></td>
-<td>Tract map, controls, and comparison chart</td>
-</tr>
-<tr class="odd">
-<td><code>src/accessibility_models.py</code>, <code>notebooks/06_accessibility_analysis.ipynb</code>, <code>outputs/accessibility/model_scores.csv</code></td>
-<td>Exploratory model code and saved results</td>
-</tr>
-</tbody>
-</table>
-</section>
+
 
 </main>
 <!-- /main column -->

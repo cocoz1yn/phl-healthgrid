@@ -575,21 +575,3 @@ The random forest and OLS had similar average absolute errors. OLS had the lower
 ### Neighborhood characteristics and facility rates
 
 ![Each panel compares one neighborhood characteristic with healthcare facilities per 10,000 residents. These are unadjusted relationships; the OLS model accounts for the predictors together.](report-figures/05_predictor_scatterplots.png){#fig-predictor-scatterplots width=100% fig-alt="Seven scatterplots showing facility rates against income, poverty, population density, uninsured residents, older residents, households without vehicles, and education."}
-
-## Reproduce the report and find the project code
-
-```bash
-quarto render phl_healthgrid_report.qmd
-```
-
-The report renders to HTML with the code visible. Rendering it does not re-download data or refit models. To rerun the analysis or regenerate web assets, use the project's `geospatial` environment and run the relevant Python commands from the project folder with its inputs in place.
-
-| Project files | What they contain |
-|---|---|
-| `notebooks/01_data_collection.ipynb`, `src/download.py`, `DATA_SOURCES.md` | Collection code and source records |
-| `notebooks/10_provider_web_scraping.ipynb`, `src/scrape_providers.py` | Collection evidence and review candidates |
-| `src/facilities.py`, `src/integrate.py`, `src/web_facilities.py` | Standardization, matching, and reviewed directory |
-| `src/phase1.py`, `src/export_map_preview.py`, `src/export_web_analysis.py` | Spatial files, tract joins, and web exports |
-| `Philadelphia_Map_First_Design/index.html`, `explorer.js`, `parcels.js` | Facility explorer and live parcel API code |
-| `Philadelphia_Map_First_Design/tract-demographics.html`, `tract-demographics.js` | Tract map, controls, and comparison chart |
-| `src/accessibility_models.py`, `notebooks/06_accessibility_analysis.ipynb`, `outputs/accessibility/model_scores.csv` | Exploratory model code and saved results |
